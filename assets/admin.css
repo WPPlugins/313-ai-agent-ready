@@ -1,0 +1,258 @@
+.aar313 {
+	--aar313-deep: #0b3e39;
+	--aar313-mint: #5fd0c2;
+	--aar313-coral: #ff7a59;
+	--aar313-good: #00812b;
+	--aar313-bad: #b32d2e;
+	--aar313-wait: #8c8f94;
+	--aar313-you: #b26200;
+}
+
+.aar313-hero {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 16px;
+	padding: 24px 28px;
+	border-radius: 10px;
+	color: #fff;
+	background: linear-gradient(120deg, #062b28, var(--aar313-deep));
+}
+
+.aar313-hero-text {
+	flex: 1 1 420px;
+	min-width: 0;
+}
+
+.aar313-brand {
+	margin: 0 0 8px;
+	font-size: 30px;
+	line-height: 1.2;
+	font-weight: 700;
+	color: #fff;
+}
+
+.aar313-lead {
+	margin: 0 0 16px;
+	max-width: 640px;
+	font-size: 15px;
+	line-height: 1.6;
+	color: #e3f1ef;
+}
+
+.aar313-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 12px;
+}
+
+.aar313-hero .description {
+	color: #b7ccc8;
+}
+
+.aar313 .aar313-hero .button:not(.button-primary) {
+	color: var(--aar313-deep);
+	border-color: #fff;
+	background: #fff;
+}
+
+.aar313 .aar313-hero .button-primary {
+	color: #062b28;
+	border-color: var(--aar313-mint);
+	background: var(--aar313-mint);
+}
+
+.aar313-score {
+	flex: 0 0 auto;
+	width: 270px;
+	text-align: center;
+}
+
+.aar313-ring {
+	--aar313-score: 0;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 132px;
+	height: 132px;
+	margin: 0 auto 10px;
+	border-radius: 50%;
+	background: conic-gradient(var(--aar313-mint) calc(var(--aar313-score) * 1%), rgba(255, 255, 255, 0.15) 0);
+}
+
+.aar313-ring::before {
+	content: "";
+	position: absolute;
+	inset: 12px;
+	border-radius: 50%;
+	background: #0a3531;
+}
+
+.aar313-ring span {
+	position: relative;
+	font-size: 38px;
+	font-weight: 700;
+	color: #fff;
+}
+
+.aar313-level {
+	margin: 0 0 4px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--aar313-mint);
+}
+
+.aar313-profiles {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: #d3e4e1;
+}
+
+.aar313 .notice.inline {
+	margin: 16px 0 0;
+}
+
+.aar313-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+	gap: 16px;
+	align-items: start;
+}
+
+.aar313-card {
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 16px 0 0;
+	padding: 16px 20px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.aar313-card h2 {
+	margin: 0 0 12px;
+	font-size: 16px;
+}
+
+.aar313-card h3 {
+	margin: 18px 0 8px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid #f0f0f1;
+	font-size: 13px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #50575e;
+}
+
+.aar313-checks {
+	margin: 0;
+}
+
+.aar313-checks li {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	margin: 0 0 10px;
+}
+
+.aar313-dot {
+	flex: 0 0 12px;
+	width: 12px;
+	height: 12px;
+	margin-top: 4px;
+	border-radius: 50%;
+	background: var(--aar313-wait);
+}
+
+.aar313-check-body {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.aar313-state {
+	margin-left: 8px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--aar313-wait);
+}
+
+.aar313-detail {
+	margin: 2px 0 0;
+	color: #50575e;
+}
+
+.aar313-checks .is-pass .aar313-dot {
+	background: var(--aar313-good);
+}
+
+.aar313-checks .is-pass .aar313-state {
+	color: var(--aar313-good);
+}
+
+.aar313-checks .is-fail .aar313-dot {
+	background: var(--aar313-bad);
+}
+
+.aar313-checks .is-fail .aar313-state {
+	color: var(--aar313-bad);
+}
+
+.aar313-checks .is-manual .aar313-dot {
+	background: var(--aar313-coral);
+}
+
+.aar313-checks .is-manual .aar313-state {
+	color: var(--aar313-you);
+}
+
+.aar313-checks .is-left .aar313-dot {
+	background: #c3c4c7;
+}
+
+.aar313-checks .is-left .aar313-state {
+	color: #646970;
+}
+
+.aar313-pre {
+	overflow: auto;
+	max-height: 260px;
+	margin: 8px 0;
+	padding: 10px 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #f6f7f7;
+	font-size: 12px;
+	white-space: pre;
+}
+
+.aar313 .aar313-block {
+	display: block;
+	margin: 0 0 8px;
+}
+
+.aar313 .aar313-block .description {
+	display: block;
+	width: auto;
+	margin: 2px 0 0 24px;
+}
+
+.aar313-agents {
+	margin: -4px 0 12px 24px;
+	font-size: 12px;
+	color: #646970;
+}
+
+@media (max-width: 782px) {
+	.aar313-hero {
+		padding: 20px;
+	}
+
+	.aar313-score {
+		width: 100%;
+	}
+}
