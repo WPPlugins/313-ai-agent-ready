@@ -4,17 +4,17 @@ Tags: ai agents, llms.txt, markdown, robots.txt, agent ready
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Get your site ready for AI agents with llms.txt, Markdown, agent skills and more, so AI assistants can find, read and recommend your business.
+Get your site ready for AI agents: llms.txt, Markdown, an MCP server, agent skills and more, so AI assistants can find and recommend your business.
 
 == Description ==
 
 **Is your site ready for AI agents?** More people now ask an AI assistant who to buy from, which product to choose and who to call. The assistant can only recommend what it can find and read, and most websites make that hard.
 
-313 AI Agent Ready makes your WordPress site welcoming to AI agents. It adds the emerging agent-friendly standards, from robots.txt rules and Markdown negotiation to agent skills and WebMCP, then shows you a live readiness score, built around the checks published by the [isitagentready.com](https://isitagentready.com) report.
+313 AI Agent Ready makes your WordPress site welcoming to AI agents. It adds the emerging agent-friendly standards, from robots.txt rules and Markdown negotiation to agent skills, WebMCP and a read-only MCP server, then shows you a live readiness score, built around the checks published by the [isitagentready.com](https://isitagentready.com) report.
 
 Install it, and most of those checks turn green with no setup, no API key and no account.
 
@@ -56,7 +56,7 @@ No plugin can promise that an assistant will recommend you, and we do not. 313 A
 * `/auth.md`, explaining that reading is open and how a person with an account can issue a WordPress application password
 * `/llms.txt` with your main pages, recent posts and product categories
 * A site identity file for personal agents at `/.well-known/poppy.json`
-* Works with [FactDesk](https://wordpress.org/plugins/factdesk/), our free read-only MCP server, and lists it for you to pass the MCP Server Card check
+* A read-only MCP server at `/wp-json/aar313/v1/mcp`, with its MCP Server Card at `/.well-known/mcp/server-card.json`. AI assistants can connect to your site directly to get your site details, search your pages and posts, read any of them as Markdown, and look up WooCommerce products with their prices, stock and options. Every tool only reads, and each address is limited to 60 requests a minute (you can change that)
 
 = Honest by design =
 
@@ -66,7 +66,7 @@ Some plugins publish files that describe things your site does not have, just to
 * The MCP Server Card is only listed when a real MCP server is running.
 * Commerce and A2A checks are left out. The report does not count them in its score.
 
-None of the left-out files count towards the report's score. On a typical site with FactDesk, our dashboard estimates 11 of the 12 scored checks on the report's "All Checks" view, and all 12 once your DNS records are in place. On its "Content Site" view that is 6 of 7 checks, and all 7 with DNS. Your result depends on your hosting and cache setup, and the report itself is the final word.
+None of the left-out files count towards the report's score. On a typical site, our dashboard estimates 11 of the 12 scored checks on the report's "All Checks" view, and all 12 once your DNS records are in place. On its "Content Site" view that is 6 of 7 checks, and all 7 with DNS. Your result depends on your hosting and cache setup, and the report itself is the final word.
 
 = Safe for your visitors =
 
@@ -74,7 +74,7 @@ Browsers never ask for Markdown, so your visitors see the same pages as always, 
 
 = What is never shared =
 
-Only what a logged-out visitor can already see. The same rules apply to the Markdown copies, the search and llms.txt.
+Only what a logged-out visitor can already see. The same rules apply to the Markdown copies, the search, the MCP server and llms.txt.
 
 * Drafts, private, scheduled and password-protected content
 * Anything marked noindex, whether in Yoast SEO, Rank Math, SEOPress or The SEO Framework, or by your theme or another plugin
@@ -83,7 +83,9 @@ Only what a logged-out visitor can already see. The same rules apply to the Mark
 
 = For developers =
 
-Filters: `aar313_crawlers`, `aar313_post_available`, `aar313_post_markdown`, `aar313_llms_txt`, `aar313_skill_markdown`, `aar313_auth_markdown`, `aar313_api_catalog`, `aar313_ai_catalog`, `aar313_openapi`, `aar313_mcp_card_url` and `aar313_mcp_endpoint`. Action: `aar313_purge_cache`.
+Filters: `aar313_crawlers`, `aar313_post_available`, `aar313_post_markdown`, `aar313_llms_txt`, `aar313_skill_markdown`, `aar313_auth_markdown`, `aar313_api_catalog`, `aar313_ai_catalog`, `aar313_openapi`, `aar313_mcp_card_url`, `aar313_mcp_endpoint`, `aar313_mcp_tools`, `aar313_mcp_call_tool`, `aar313_site_info`, `aar313_server_card`, `aar313_rate_limit` and `aar313_client_ip`. Action: `aar313_purge_cache`.
+
+The MCP server follows the Streamable HTTP transport with plain JSON responses and no sessions, and supports protocol versions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.
 
 = Documentation and support =
 
@@ -115,7 +117,11 @@ No. Whether your words are used to train AI models is your call, so 313 AI Agent
 
 = Why is my score not 100? =
 
-Two scored checks need something from you. The MCP Server Card needs a real MCP server, such as our free FactDesk plugin. DNS for AI Discovery needs two DNS records and DNSSEC, added at your DNS host. A page cache or a security rule can also stop a check from passing; the dashboard says which one and what to change.
+One scored check needs something from you: DNS for AI Discovery needs two DNS records and DNSSEC, added at your DNS host. The dashboard gives you the exact records. A page cache or a security rule can also stop a check from passing; the dashboard says which one and what to change.
+
+= I already use FactDesk. Do I need both? =
+
+No. 313 AI Agent Ready now includes its own read-only MCP server. If FactDesk is active, 313 AI Agent Ready leaves the MCP server to FactDesk and lists it for you, so your site never has two. Keep FactDesk if you want its activity report; otherwise you can remove it.
 
 = Why does the dashboard stop at Level 4? =
 
@@ -151,11 +157,11 @@ Search engines ignore lines they do not know, such as `Content-Signal` and `Agen
 
 = Will it slow my site down? =
 
-No. The discovery files and the search only run when something asks for them. Normal pages gain a few header lines, four small meta tags and one small script that does nothing unless the browser supports WebMCP.
+No. The discovery files, the search and the MCP server only run when something asks for them. Normal pages gain a few header lines, four small meta tags and one small script that does nothing unless the browser supports WebMCP.
 
 = Can an AI agent change my site? =
 
-Nothing 313 AI Agent Ready adds can change anything. It only reads and publishes what is already public.
+Nothing 313 AI Agent Ready adds can change anything. It only reads and publishes what is already public, and every MCP tool is marked read-only. Agents cannot place orders, book anything or send messages through it.
 
 = Do I need an API key or an account? =
 
@@ -168,10 +174,19 @@ No.
 
 == Changelog ==
 
+= 1.1.0 =
+* New: a read-only MCP server with its MCP Server Card, so the MCP check passes without a second plugin. Tools: site information, search and list pages and posts, read a page as Markdown, search products and get product details.
+* New: a limit on MCP requests per address each minute (60 unless you change it).
+* The dashboard shows your MCP server's address, ready to copy.
+* If FactDesk is active, its server is used instead, so a site never has two.
+
 = 1.0.0 =
 * First release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds a read-only MCP server and its server card, so the MCP check passes with this plugin alone.
 
 = 1.0.0 =
 First release.
@@ -186,4 +201,4 @@ First release.
 
 == Privacy ==
 
-313 AI Agent Ready does not track visitors, keep logs or send visitor data anywhere. It stores your settings, and the result of its last safety and DNS checks, in your own database. Deleting the plugin removes them. Full details are in the [privacy section of the guide](https://313automations.com/resources/ai-agent-ready-wordpress#privacy).
+313 AI Agent Ready does not track visitors, keep logs or send visitor data anywhere. It stores your settings, and the result of its last safety and DNS checks, in your own database. Deleting the plugin removes them. To enforce the MCP request limit, it counts requests for each address for about a minute and a half, stored under a one-way hash; the address itself is never stored. Full details are in the [privacy section of the guide](https://313automations.com/resources/ai-agent-ready-wordpress#privacy).

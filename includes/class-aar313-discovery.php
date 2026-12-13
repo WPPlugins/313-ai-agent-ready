@@ -96,6 +96,9 @@ class AAR313_Discovery {
 		if ( self::LLMS_PATH === $path && $s['llms_txt'] && ! AAR313_Settings::factdesk_serves_llms() ) {
 			self::send( self::llms(), 'text/plain; charset=utf-8' );
 		}
+		if ( AAR313_MCP::CARD_PATH === $path && AAR313_MCP::on() ) {
+			self::send( self::json( AAR313_MCP::card() ), 'application/json' );
+		}
 	}
 
 	public static function llms_available() {
@@ -422,6 +425,9 @@ class AAR313_Discovery {
 		}
 		if ( AAR313_Search::advertised() ) {
 			$read[] = 'Search, with Markdown results: ' . AAR313_Search::example();
+		}
+		if ( AAR313_MCP::on() ) {
+			$read[] = 'Read-only MCP server, no sign-in: ' . AAR313_MCP::endpoint() . ' (Streamable HTTP).';
 		}
 		if ( $read ) {
 			$lines[] = implode( ' ', $read );

@@ -28,6 +28,8 @@ class AAR313_Settings {
 			'llms_txt'         => true,
 			'poppy'            => true,
 			'agent_search'     => true,
+			'mcp_server'       => true,
+			'rate_limit'       => 60,
 			'post_types'       => array( 'page', 'post' ),
 			'products'         => true,
 			'exclude_ids'      => array(),
@@ -180,14 +182,21 @@ class AAR313_Settings {
 
 	public static function mcp_card_url() {
 		$url = '';
-		if ( self::factdesk_active() && class_exists( 'FactDesk_Discovery' ) && FactDesk_Settings::get( 'server_card' ) && self::pretty_permalinks() ) {
+		if ( AAR313_MCP::on() && self::pretty_permalinks() && self::well_known_ok() ) {
+			$url = AAR313_MCP::card_url();
+		} elseif ( self::factdesk_active() && class_exists( 'FactDesk_Discovery' ) && FactDesk_Settings::get( 'server_card' ) && self::pretty_permalinks() ) {
 			$url = FactDesk_Discovery::card_url();
 		}
 		return (string) apply_filters( 'aar313_mcp_card_url', $url );
 	}
 
 	public static function mcp_endpoint() {
-		$url = self::factdesk_active() ? FactDesk_Server::endpoint() : '';
+		$url = '';
+		if ( AAR313_MCP::on() ) {
+			$url = AAR313_MCP::endpoint();
+		} elseif ( self::factdesk_active() ) {
+			$url = FactDesk_Server::endpoint();
+		}
 		return (string) apply_filters( 'aar313_mcp_endpoint', $url );
 	}
 
@@ -241,9 +250,12 @@ class AAR313_Settings {
 		$input = is_array( $input ) ? $input : array();
 		$out   = self::defaults();
 
-		foreach ( array( 'enabled', 'allow_search', 'allow_assistants', 'allow_training', 'robots', 'markdown', 'link_headers', 'agent_skills', 'api_catalog', 'ai_catalog', 'webmcp', 'auth_md', 'llms_txt', 'poppy', 'agent_search', 'products' ) as $flag ) {
+		foreach ( array( 'enabled', 'allow_search', 'allow_assistants', 'allow_training', 'robots', 'markdown', 'link_headers', 'agent_skills', 'api_catalog', 'ai_catalog', 'webmcp', 'auth_md', 'llms_txt', 'poppy', 'agent_search', 'mcp_server', 'products' ) as $flag ) {
 			$out[ $flag ] = ! empty( $input[ $flag ] );
 		}
+
+		$rate              = isset( $input['rate_limit'] ) ? absint( $input['rate_limit'] ) : 60;
+		$out['rate_limit'] = min( 600, max( 10, $rate ) );
 
 		$types             = isset( $input['post_types'] ) ? (array) $input['post_types'] : array();
 		$available         = array_keys( self::available_post_types() );

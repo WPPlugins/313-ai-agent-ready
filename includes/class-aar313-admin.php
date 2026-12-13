@@ -174,7 +174,7 @@ class AAR313_Admin {
 				'a2aPass'           => __( 'An A2A agent card was found.', '313-ai-agent-ready' ),
 				'a2aLeftOut'        => __( 'An agent card describes an AI agent your business runs. 313 AI Agent Ready does not add one, because it cannot know of such an agent. The report leaves this check out unless you ask for it.', '313-ai-agent-ready' ),
 				'mcpCardPass'       => __( 'Agents can find your read-only MCP server.', '313-ai-agent-ready' ),
-				'mcpCardFail'       => __( 'This needs a real MCP server. Install FactDesk, our free read-only MCP server, using the box further down.', '313-ai-agent-ready' ),
+				'mcpCardFail'       => __( 'The server card did not load. If the read-only MCP server is switched off, switch it on under Settings below; if it is on, clear your page cache and check again.', '313-ai-agent-ready' ),
 				'skillsPass'        => __( 'Your agent skill is published and its checksum matches.', '313-ai-agent-ready' ),
 				'skillsFail'        => __( 'The agent skill did not load, or its checksum does not match.', '313-ai-agent-ready' ),
 				'webMcpPass'        => __( 'WebMCP tools load on your home page, for browsers that support them.', '313-ai-agent-ready' ),
@@ -200,7 +200,6 @@ class AAR313_Admin {
 		if ( 'settings_page_' . self::PAGE !== $hook ) {
 			return;
 		}
-		add_thickbox();
 		wp_enqueue_style( 'aar313-admin', AAR313_URL . 'assets/admin.css', array(), AAR313_VERSION );
 		wp_enqueue_script( 'aar313-admin', AAR313_URL . 'assets/admin.js', array(), AAR313_VERSION, true );
 		$state = AAR313_Settings::state();
@@ -292,19 +291,19 @@ class AAR313_Admin {
 		return isset( $groups[ $group ] ) ? implode( ', ', $groups[ $group ] ) : '';
 	}
 
-	private static function factdesk_box() {
-		if ( AAR313_Settings::factdesk_active() ) {
-			return;
-		}
-		$installed = file_exists( WP_PLUGIN_DIR . '/factdesk/factdesk.php' );
+	private static function mcp_box() {
+		$factdesk = AAR313_Settings::factdesk_active();
+		$address  = AAR313_Settings::mcp_endpoint();
 		?>
 		<section class="aar313-card">
-			<h2><?php esc_html_e( 'Pass the MCP check with FactDesk', '313-ai-agent-ready' ); ?></h2>
-			<p><?php esc_html_e( 'The MCP Server Card has to describe a real server. FactDesk is our free, read-only MCP server for WordPress: agents can search your pages and products, and nothing on your site can be changed through it. 313 AI Agent Ready finds it and lists it for you.', '313-ai-agent-ready' ); ?></p>
-			<?php if ( $installed && current_user_can( 'activate_plugins' ) ) : ?>
-				<p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'plugins.php' ) ); ?>"><?php esc_html_e( 'Activate FactDesk', '313-ai-agent-ready' ); ?></a></p>
-			<?php elseif ( current_user_can( 'install_plugins' ) ) : ?>
-				<p><a class="button button-primary thickbox open-plugin-details-modal" href="<?php echo esc_url( self_admin_url( 'plugin-install.php?tab=plugin-information&plugin=factdesk&TB_iframe=true&width=772&height=600' ) ); ?>"><?php esc_html_e( 'Install FactDesk (free)', '313-ai-agent-ready' ); ?></a></p>
+			<h2><?php esc_html_e( 'Your MCP server', '313-ai-agent-ready' ); ?></h2>
+			<?php if ( '' !== $address ) : ?>
+				<p><?php echo esc_html( $factdesk ? __( 'FactDesk is active, so it answers as your MCP server and 313 AI Agent Ready lists it for you.', '313-ai-agent-ready' ) : __( 'AI assistants and agents can connect to this address to search your site, read your pages and look up your products. It is read-only: they see what a visitor can see, and nothing can be changed through it.', '313-ai-agent-ready' ) ); ?></p>
+				<pre class="aar313-pre" id="aar313-mcp"><?php echo esc_html( $address ); ?></pre>
+				<p><button type="button" class="button" data-aar313-copy="aar313-mcp"><?php esc_html_e( 'Copy', '313-ai-agent-ready' ); ?></button></p>
+				<p class="description"><?php esc_html_e( 'Paste it into any MCP client that connects to remote servers, or list it in public MCP directories.', '313-ai-agent-ready' ); ?></p>
+			<?php else : ?>
+				<p><?php esc_html_e( 'The read-only MCP server is switched off, so the MCP Server Card check cannot pass. Switch it on under Settings below.', '313-ai-agent-ready' ); ?></p>
 			<?php endif; ?>
 		</section>
 		<?php
@@ -363,7 +362,7 @@ RewriteRule .* - [E=Cache-Control:no-cache]
 					<p id="aar313-dns-result" aria-live="polite"></p>
 					<p class="description"><?php esc_html_e( 'Check my DNS sends your domain name to Cloudflare\'s public DNS service, only when you press it.', '313-ai-agent-ready' ); ?></p>
 				</section>
-				<?php self::factdesk_box(); ?>
+				<?php self::mcp_box(); ?>
 			</div>
 
 			<form method="post" action="options.php" class="aar313-card">
@@ -403,6 +402,7 @@ RewriteRule .* - [E=Cache-Control:no-cache]
 								self::toggle( 'ai_catalog', __( 'AI catalog (ARD)', '313-ai-agent-ready' ) );
 								self::toggle( 'webmcp', __( 'WebMCP tools in the browser', '313-ai-agent-ready' ) );
 								self::toggle( 'agent_search', __( 'Search for agents (/.well-known/search)', '313-ai-agent-ready' ), __( 'Agents get the best-matching pages in Markdown from one request. Hidden content is never found.', '313-ai-agent-ready' ) );
+								self::toggle( 'mcp_server', __( 'Read-only MCP server, with its MCP Server Card', '313-ai-agent-ready' ), AAR313_Settings::factdesk_active() ? __( 'FactDesk is active, so its server is used instead.', '313-ai-agent-ready' ) : __( 'AI assistants can connect to your site directly to search it, read pages and look up products. Nothing can be changed through it.', '313-ai-agent-ready' ) );
 								self::toggle( 'auth_md', __( 'auth.md', '313-ai-agent-ready' ), __( 'Explains that reading is open, and how a person with an account can issue an application password.', '313-ai-agent-ready' ) );
 								self::toggle( 'poppy', __( 'Site identity for personal agents (poppy.json)', '313-ai-agent-ready' ) );
 								?>
@@ -430,7 +430,14 @@ RewriteRule .* - [E=Cache-Control:no-cache]
 						<th scope="row"><label for="aar313-exclude"><?php esc_html_e( 'Hide these IDs', '313-ai-agent-ready' ); ?></label></th>
 						<td>
 							<input type="text" class="regular-text" id="aar313-exclude" name="<?php echo esc_attr( $name ); ?>[exclude_ids]" value="<?php echo esc_attr( implode( ', ', (array) $s['exclude_ids'] ) ); ?>">
-							<p class="description"><?php esc_html_e( 'Post, page or product IDs to leave out of the Markdown copies, the search and llms.txt, separated by commas. You can also tick "Hide from AI agents" in the editor. The page stays public for visitors.', '313-ai-agent-ready' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Post, page or product IDs to leave out of the Markdown copies, the search, the MCP server and llms.txt, separated by commas. You can also tick "Hide from AI agents" in the editor. The page stays public for visitors.', '313-ai-agent-ready' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aar313-rate"><?php esc_html_e( 'MCP requests per minute', '313-ai-agent-ready' ); ?></label></th>
+						<td>
+							<input type="number" class="small-text" id="aar313-rate" min="10" max="600" name="<?php echo esc_attr( $name ); ?>[rate_limit]" value="<?php echo esc_attr( (string) (int) $s['rate_limit'] ); ?>">
+							<p class="description"><?php esc_html_e( 'How many requests one address can send to the MCP server each minute, from 10 to 600. Raise it if your site sits behind a proxy that hides visitor addresses.', '313-ai-agent-ready' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -453,7 +460,7 @@ RewriteRule .* - [E=Cache-Control:no-cache]
 						<th scope="row"><label for="aar313-instructions"><?php esc_html_e( 'Notes for AI agents', '313-ai-agent-ready' ); ?></label></th>
 						<td>
 							<textarea class="large-text" rows="3" id="aar313-instructions" name="<?php echo esc_attr( $name ); ?>[instructions]"><?php echo esc_textarea( $s['instructions'] ); ?></textarea>
-							<p class="description"><?php esc_html_e( 'Optional. Added to your agent skill, for example "Prices include VAT. We deliver in the UK only."', '313-ai-agent-ready' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Optional. Added to your agent skill and your MCP server, for example "Prices include VAT. We deliver in the UK only."', '313-ai-agent-ready' ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -485,7 +492,7 @@ RewriteRule .* - [E=Cache-Control:no-cache]
 		$hidden = (bool) get_post_meta( $post->ID, AAR313_Content::EXCLUDE_META, true );
 		?>
 		<label><input type="checkbox" name="aar313_exclude" value="1" <?php checked( $hidden ); ?>> <?php esc_html_e( 'Hide from AI agents', '313-ai-agent-ready' ); ?></label>
-		<p class="description"><?php esc_html_e( 'Leaves this out of the Markdown copies and llms.txt. The page stays public for visitors and search engines.', '313-ai-agent-ready' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Leaves this out of the Markdown copies, the search, the MCP server and llms.txt. The page stays public for visitors and search engines.', '313-ai-agent-ready' ); ?></p>
 		<?php
 	}
 
